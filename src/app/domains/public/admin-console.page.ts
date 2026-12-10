@@ -12,7 +12,11 @@ import { errorMessages } from '@/app/core/utils/api-error.utils';
 type PlatformUser = { id: string; userName: string; fullName: string; email: string | null; phone: string | null; locked: boolean; mustChangePassword: boolean; organizations: string[] };
 type PlatformOrg = { id: string; name: string; slug: string; type: string; status: 'Active' | 'Suspended' | 'Archived'; countryCode: string };
 type AuditRow = { id: string; atUtc: string; action: string; actor: string | null; target: string | null; organization: string | null; details: string | null };
-type Tab = 'users' | 'orgs' | 'requests' | 'reviews' | 'payouts' | 'audit';
+type Tab = 'users' | 'orgs' | 'requests' | 'reviews' | 'payouts' | 'payments' | 'audit';
+type PaymentRow = {
+  id: string; status: string; courseTitle: string; amount: number; currency: string; organizationName: string; organizationSlug: string;
+  studentName: string; paidByName: string | null; createdAtUtc: string; completedAtUtc: string | null; refundedAtUtc: string | null; refundReason: string | null;
+};
 type PayoutRow = {
   payout: { id: string; status: string; amount: number; currency: string; requestedAtUtc: string; processedAtUtc: string | null; transferReference: string | null; rejectionReason: string | null; account: { accountHolder: string; bankName: string; iban: string } };
   organizationName: string;
@@ -162,6 +166,32 @@ const PAGE = 50;
               }
             </section>
           }
+          @case ('payments') {
+            <p class="field-hint">{{ t('console.paymentsHint') }}</p>
+            <form class="flex flex-wrap gap-2" (submit)="$event.preventDefault(); loadPayments()">
+              <input class="input max-w-sm" type="search" [value]="paymentSearch()" (input)="paymentSearch.set($any($event.target).value)" [placeholder]="t('console.paymentsSearch')" [attr.aria-label]="t('console.paymentsSearch')" />
+              <button type="submit" class="btn btn-secondary btn-sm">{{ t('console.search') }}</button>
+            </form>
+            <section class="card">
+              @for (p of payments(); track p.id) {
+                <div class="flex flex-wrap items-start gap-3 border-b border-line-soft px-4 py-3 last:border-b-0">
+                  <div class="min-w-0 flex-1">
+                    <p class="font-bold break-words">{{ p.courseTitle }}</p>
+                    <p class="text-lg font-bold tabular-nums" dir="ltr">{{ p.amount.toFixed(2) }} {{ p.currency }}</p>
+                    <p class="text-sm text-muted">{{ p.studentName }}@if (p.paidByName) { · {{ p.paidByName }} }· {{ p.organizationName }} · <span dir="ltr">{{ formatTime(p.completedAtUtc ?? p.createdAtUtc) }}</span></p>
+                    @if (p.refundReason) { <p class="text-sm text-muted">{{ t('console.refundedBecause') }}: {{ p.refundReason }}</p> }
+                  </div>
+                  @if (p.status === 'Succeeded') {
+                    <button type="button" class="btn btn-ghost btn-sm text-danger-700" (click)="refund(p)">{{ t('console.paymentRefund') }}</button>
+                  } @else {
+                    <span class="badge" [class]="p.status === 'Refunded' ? 'badge-neutral' : 'badge-danger'">{{ t('console.payStatus.' + p.status) }}</span>
+                  }
+                </div>
+              } @empty {
+                <p class="px-5 py-8 text-center text-muted">{{ t('console.noPayments') }}</p>
+              }
+            </section>
+          }
           @case ('audit') {
             <form class="flex flex-wrap gap-2" (submit)="$event.preventDefault(); loadAudit(true)">
               <input class="input min-w-40 flex-1" dir="ltr" [attr.aria-label]="t('console.auditFilter')" [placeholder]="t('console.auditFilter')" [value]="auditAction()" (input)="auditAction.set($any($event.target).value)" />
@@ -205,6 +235,7 @@ export default class AdminConsolePage {
     { id: 'requests', label: 'legal.requestsTab' },
     { id: 'reviews', label: 'console.tabReviews' },
     { id: 'payouts', label: 'console.tabPayouts' },
+    { id: 'payments', label: 'console.tabPayments' },
     { id: 'audit', label: 'console.tabAudit' },
   ];
   protected tab = signal<Tab>('users');
@@ -218,6 +249,8 @@ export default class AdminConsolePage {
   protected requests = signal<DataRequest[]>([]);
   protected reviews = signal<AdminReview[]>([]);
   protected payouts = signal<PayoutRow[]>([]);
+  protected payments = signal<PaymentRow[]>([]);
+  protected paymentSearch = signal('');
   protected requestNote = signal('');
   protected auditAction = signal('');
   protected auditUser = signal('');
@@ -235,6 +268,7 @@ export default class AdminConsolePage {
     if (tab === 'requests') this.loadRequests();
     if (tab === 'reviews') this.loadReviews();
     if (tab === 'payouts') this.loadPayouts();
+    if (tab === 'payments') this.loadPayments();
   }
 
   protected searchUsers(): void {
@@ -264,6 +298,16 @@ export default class AdminConsolePage {
 
   protected loadPayouts(): void {
     this.get<PayoutRow[]>('/platform/payouts').subscribe(r => this.payouts.set(r));
+  }
+
+  protected loadPayments(): void {
+    this.get<PaymentRow[]>(`/platform/payments?search=${encodeURIComponent(this.paymentSearch().trim())}`).subscribe(r => this.payments.set(r));
+  }
+
+  protected refund(p: PaymentRow): void {
+    const reason = prompt(this.transloco.translate('console.paymentAskReason', { amount: p.amount.toFixed(2), currency: p.currency, name: p.studentName, course: p.courseTitle }))?.trim();
+    if (!reason) return;
+    this.postBody(`/platform/payments/${p.id}/refund`, { reason }).subscribe(() => this.loadPayments());
   }
 
   protected markPaid(p: PayoutRow): void {

@@ -318,6 +318,7 @@ export const market = {
       tooBig: 'حجم الصورة أكبر من 256 كيلوبايت.',
     },
     wallet: {
+      negativeHint: 'استُردّ مبلغ كنتَ قد سحبتَه، لذلك رصيدك أقل من الصفر. تُسدَّد الفرق من مبيعاتك القادمة ولا يمكن السحب حتى ذلك الحين.',
       title: 'المحفظة',
       banner: 'تُحوَّل الأرباح إلى حسابك البنكي بتحويل بنكي تنفّذه أقلام، ثم نسجّل التحويل هنا ونرسل لك إشعارًا.',
       available: 'متاح للسحب',
@@ -834,6 +835,7 @@ export const market = {
       tooBig: 'The photo is larger than 256 KB.',
     },
     wallet: {
+      negativeHint: 'A sale you had already withdrawn was refunded, so your balance is below zero. Your next sales cover the difference first, and you cannot withdraw until then.',
       title: 'Wallet',
       banner: 'Earnings are paid to your bank account by a bank transfer that أقلام makes. We record the transfer here and notify you.',
       available: 'Available to withdraw',

@@ -40,6 +40,7 @@ import { errorMessages } from '@/app/core/utils/api-error.utils';
             </div>
             <div class="stat flex flex-col items-start gap-1"><span class="stat-label">{{ t('wallet.total') }}</span><span class="stat-value tabular-nums">{{ money(w.total) }}</span></div>
           </div>
+          @if (w.total < 0) { <p class="field-hint" role="status">{{ t('wallet.negativeHint') }}</p> }
 
           <div class="grid items-start gap-6 lg:grid-cols-2">
             <section class="card" aria-labelledby="request-title">
