@@ -419,6 +419,7 @@ export default class MarketCoursePage {
     return source && 'embedUrl' in source ? this.sanitizer.bypassSecurityTrustResourceUrl(source.embedUrl) : null;
   });
   protected fileUrl = computed(() => {
+    if (this.preview()?.hostedVideo) return this.preview()?.videoUrl ?? null;
     const source = parseVideoSource(this.preview()?.videoUrl);
     return source?.kind === 'file' ? source.url : null;
   });

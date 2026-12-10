@@ -1,0 +1,49 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+
+import { ApiResponse } from '@/app/core/models/api-response.model';
+import { OrgContextService } from '@/app/core/organizations/org-context.service';
+import { environment } from '@/environments/environment';
+
+export type UploadedVideo = { id: string; fileName: string; sizeBytes: number };
+type UploadTicket = { videoId: string; method: string; url: string; headers: Record<string, string>; maxBytes: number };
+
+/** Video types the server accepts (browsers play these without conversion). */
+export const VIDEO_TYPES = ['video/mp4', 'video/webm'];
+
+/**
+ * Uploads a lesson video: asks the API for an upload address, sends the file straight to the storage (not through the
+ * API), then confirms. The file is sent with XMLHttpRequest, without cookies, because the bucket is on another origin
+ * and gives progress for large files.
+ */
+@Injectable({ providedIn: 'root' })
+export class VideoUploadService {
+  private http = inject(HttpClient);
+  private org = inject(OrgContextService);
+
+  async upload(file: File, onProgress: (percent: number) => void): Promise<UploadedVideo> {
+    const base = `${environment.apiUrl}/orgs/${this.org.requireActiveSlug()}/videos`;
+    const ticket = (await firstValueFrom(this.http.post<ApiResponse<UploadTicket>>(base, {
+      fileName: file.name, contentType: file.type, sizeBytes: file.size,
+    }))).data;
+
+    await this.send(file, ticket, onProgress);
+    const done = (await firstValueFrom(this.http.post<ApiResponse<{ id: string; fileName: string; sizeBytes: number }>>(`${base}/${ticket.videoId}/complete`, {}))).data;
+    return { id: done.id, fileName: done.fileName, sizeBytes: done.sizeBytes };
+  }
+
+  private send(file: File, ticket: UploadTicket, onProgress: (percent: number) => void): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open(ticket.method, ticket.url);
+      xhr.withCredentials = false;
+      for (const [name, value] of Object.entries(ticket.headers)) xhr.setRequestHeader(name, value);
+      xhr.upload.onprogress = e => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
+      xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`upload-${xhr.status}`)));
+      xhr.onerror = () => reject(new Error('upload-network'));
+      xhr.onabort = () => reject(new Error('upload-aborted'));
+      xhr.send(file);
+    });
+  }
+}

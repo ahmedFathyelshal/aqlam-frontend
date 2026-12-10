@@ -48,6 +48,10 @@ export type LessonContent = {
   title: string;
   type: LearnerLesson['type'];
   videoUrl: string | null;
+  /** True when the video is a file stored by the platform (played from a signed link). */
+  hostedVideo?: boolean;
+  /** Text shown over a hosted video (the viewer's name). */
+  watermark?: string | null;
   watchedPercent: number;
 };
 

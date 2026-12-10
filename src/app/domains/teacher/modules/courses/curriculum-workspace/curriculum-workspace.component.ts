@@ -21,6 +21,8 @@ import {
   ResourceType
 } from '../builder/course-builder.models';
 import { ConfirmService } from '@/app/shared/ui/confirm.service';
+import { VIDEO_TYPES, VideoUploadService } from '@/app/core/media/video-upload.service';
+import { errorMessages } from '@/app/core/utils/api-error.utils';
 
 type DrawerTarget =
   | { mode: 'chapter'; chapterIndex: number }
@@ -47,6 +49,11 @@ export default class CurriculumWorkspaceComponent {
   private snackBar = inject(MatSnackBar);
   private transloco = inject(TranslocoService);
   private confirmer = inject(ConfirmService);
+  private uploader = inject(VideoUploadService);
+  /** Names of videos uploaded in this session (the server list has ids only). */
+  private fileNames = new Map<string, string>();
+  /** Which lesson is uploading, and how far it is. */
+  protected uploading = signal<{ chapter: number; lesson: number; percent: number } | null>(null);
 
   isPublishing = signal(false);
   /** What still blocks publishing (from the server's checklist). */
@@ -148,6 +155,8 @@ export default class CurriculumWorkspaceComponent {
                 durationInMinutes: ls.durationInMinutes ?? null,
                 isFreePreview: !!ls.isFreePreview,
                 videoUrl: ls.videoUrl ?? '',
+                videoAssetId: ls.videoAssetId ?? null,
+                videoFileName: (ls.videoAssetId ? this.fileNames.get(ls.videoAssetId) : undefined),
                 summary: ls.summary ?? '',
                 content: ls.content ?? '',
                 unlockDaysAfterEnrollment: ls.unlockDaysAfterEnrollment ?? 0,
@@ -306,6 +315,36 @@ export default class CurriculumWorkspaceComponent {
       chapters[chapterIndex] = { ...chapters[chapterIndex], title: value };
       return { ...c, chapters };
     });
+  }
+
+  /** Sends the chosen file to the platform's storage and attaches it to the lesson. */
+  async uploadVideo(chapterIndex: number, lessonIndex: number, event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (!VIDEO_TYPES.includes(file.type)) {
+      this.snackBar.open(this.transloco.translate('cw.badVideoType'), '✓', { duration: 5000 });
+      return;
+    }
+    this.uploading.set({ chapter: chapterIndex, lesson: lessonIndex, percent: 0 });
+    try {
+      const video = await this.uploader.upload(file, percent => this.uploading.set({ chapter: chapterIndex, lesson: lessonIndex, percent }));
+      this.fileNames.set(video.id, video.fileName);
+      this.updateLessonField(chapterIndex, lessonIndex, 'videoAssetId', video.id);
+      this.updateLessonField(chapterIndex, lessonIndex, 'videoFileName', video.fileName);
+      this.updateLessonField(chapterIndex, lessonIndex, 'videoUrl', '');
+    } catch (error) {
+      const message = error instanceof HttpErrorResponse ? errorMessages(error, '').join(' ') : '';
+      this.snackBar.open(message || this.transloco.translate('cw.uploadFailed'), '✓', { duration: 7000 });
+    } finally {
+      this.uploading.set(null);
+    }
+  }
+
+  removeUploadedVideo(chapterIndex: number, lessonIndex: number) {
+    this.updateLessonField(chapterIndex, lessonIndex, 'videoAssetId', null);
+    this.updateLessonField(chapterIndex, lessonIndex, 'videoFileName', undefined);
   }
 
   updateLessonField<K extends keyof CourseLesson>(

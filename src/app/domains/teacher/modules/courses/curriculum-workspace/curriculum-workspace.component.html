@@ -158,10 +158,28 @@
                     </div>
 
                     @if (lesson.type === 'Video') {
-                      <label class="field">
-                        <span class="field-label">{{ t('cw.videoUrl') }}</span>
-                        <input class="input" dir="ltr" inputmode="url" [value]="lesson.videoUrl ?? ''" (input)="updateLessonField(ci, li, 'videoUrl', $any($event.target).value)" />
-                      </label>
+                      <div class="field">
+                        <span class="field-label">{{ t('cw.video') }}</span>
+                        @if (lesson.videoAssetId) {
+                          <div class="flex items-center gap-2 rounded-ui border border-line px-3 py-2">
+                            <mat-icon svgIcon="video" class="icon-size-5 text-primary-700" />
+                            <span class="min-w-0 flex-1 truncate" dir="auto">{{ lesson.videoFileName || t('cw.uploadedVideo') }}</span>
+                            <button type="button" class="btn btn-ghost btn-sm" (click)="removeUploadedVideo(ci, li)">{{ t('cw.removeVideo') }}</button>
+                          </div>
+                        } @else if (uploading(); as up) {
+                          @if (up.chapter === ci && up.lesson === li) {
+                            <progress class="w-full" max="100" [value]="up.percent"></progress>
+                            <span class="field-hint" role="status">{{ t('cw.uploading', { percent: up.percent }) }}</span>
+                          }
+                        } @else {
+                          <input type="file" class="input" accept="video/mp4,video/webm" (change)="uploadVideo(ci, li, $event)" [attr.aria-label]="t('cw.uploadVideo')" />
+                          <span class="field-hint">{{ t('cw.uploadHint') }}</span>
+                          <label class="field">
+                            <span class="field-hint">{{ t('cw.orLink') }}</span>
+                            <input class="input" dir="ltr" inputmode="url" [value]="lesson.videoUrl ?? ''" [attr.aria-label]="t('cw.videoUrl')" (input)="updateLessonField(ci, li, 'videoUrl', $any($event.target).value)" />
+                          </label>
+                        }
+                      </div>
                     }
                     <label class="field">
                       <span class="field-label">{{ t('cw.summary') }}</span>

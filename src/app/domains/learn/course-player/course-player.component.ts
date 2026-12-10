@@ -29,6 +29,7 @@ import { WatchTracker } from '@/app/core/learning/watch-tracker';
 import { formatOrgDate } from '@/app/core/organizations/org-date';
 import { I18nService } from '@/app/core/transloco/i18n.service';
 import { AqLogo } from '@/app/shared/ui/logo';
+import { AqVideoWatermark } from '@/app/shared/ui/video-watermark';
 
 import { AssignmentPanelComponent } from '../assignment-panel/assignment-panel.component';
 import { QuizPanelComponent } from '../quiz-panel/quiz-panel.component';
@@ -44,6 +45,7 @@ const HEARTBEAT_MS = 15_000;
   imports: [
     AssignmentPanelComponent,
     AqLogo,
+    AqVideoWatermark,
     MatIconModule,
     MatProgressSpinnerModule,
     TranslocoDirective,
@@ -75,9 +77,18 @@ export default class CoursePlayerComponent implements OnInit, OnDestroy {
   protected loadingLesson = signal(false);
   protected markingDone = signal(false);
 
-  protected videoSource = computed<VideoSource | null>(() =>
-    parseVideoSource(this.lesson()?.videoUrl, typeof window !== 'undefined' ? window.location.origin : '')
-  );
+  protected videoSource = computed<VideoSource | null>(() => {
+    const lesson = this.lesson();
+    // A video stored by the platform is always a plain file, whatever the address looks like.
+    if (lesson?.hostedVideo && lesson.videoUrl) return { kind: 'file', url: lesson.videoUrl };
+    return parseVideoSource(lesson?.videoUrl, typeof window !== 'undefined' ? window.location.origin : '');
+  });
+  private videoFrame = viewChild<ElementRef<HTMLElement>>('videoFrame');
+
+  /** Fullscreen is taken by the frame (not the video) so the name overlay stays on screen. */
+  protected fullscreen(): void {
+    void this.videoFrame()?.nativeElement.requestFullscreen?.();
+  }
   protected embedUrl = computed<SafeResourceUrl | null>(() => {
     const source = this.videoSource();
     // Only URLs produced by parseVideoSource (YouTube/Vimeo embeds) are ever trusted as resource URLs.

@@ -77,9 +77,18 @@
                   @if (videoSource(); as source) {
                     @switch (source.kind) {
                       @case ('file') {
-                        <video #video class="aspect-video w-full rounded-ui bg-black" controls controlsList="nodownload" preload="metadata"
-                               [src]="$any(source).url" (loadedmetadata)="onVideoReady(video)" (timeupdate)="onVideoTime(video)"
-                               (pause)="onVideoPausedOrEnded()" (ended)="onVideoPausedOrEnded()"></video>
+                        <div #videoFrame class="relative rounded-ui bg-black">
+                          <video #video class="aspect-video w-full rounded-ui bg-black" controls preload="metadata"
+                                 [attr.controlsList]="l.hostedVideo ? 'nodownload nofullscreen noremoteplayback' : 'nodownload'"
+                                 [attr.disablePictureInPicture]="l.hostedVideo ? '' : null"
+                                 (contextmenu)="l.hostedVideo && $event.preventDefault()"
+                                 [src]="$any(source).url" (loadedmetadata)="onVideoReady(video)" (timeupdate)="onVideoTime(video)"
+                                 (pause)="onVideoPausedOrEnded()" (ended)="onVideoPausedOrEnded()"></video>
+                          @if (l.hostedVideo && l.watermark) {
+                            <aq-video-watermark [text]="l.watermark" />
+                            <button type="button" class="btn btn-icon absolute end-2 top-2 border-white/30 bg-black/40 text-white" [attr.aria-label]="t('player.fullscreen')" (click)="fullscreen()"><mat-icon svgIcon="maximize" class="icon-size-5" /></button>
+                          }
+                        </div>
                       }
                       @case ('unknown') {
                         <a class="btn btn-secondary self-start" target="_blank" rel="noopener" [href]="$any(source).url">{{ t('player.openVideo') }}</a>

@@ -51,6 +51,10 @@ export interface CourseLesson {
   durationInMinutes?: number;
   isFreePreview: boolean;
   videoUrl?: string;
+  /** An uploaded video (replaces the link). */
+  videoAssetId?: string | null;
+  /** Name of the uploaded file, for display only. */
+  videoFileName?: string;
   summary?: string;
   content?: string;
   unlockDaysAfterEnrollment: number;

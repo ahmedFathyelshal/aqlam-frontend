@@ -98,6 +98,7 @@ export type PreviewLesson = {
   title: string;
   type: OutlineLesson['type'];
   videoUrl: string | null;
+  hostedVideo?: boolean;
   summary: string | null;
   content: string | null;
   durationInMinutes: number | null;
