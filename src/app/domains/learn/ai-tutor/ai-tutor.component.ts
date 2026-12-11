@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, effect, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -27,7 +27,7 @@ type Turn = { role: 'me' | 'tutor'; text: string; answer?: AiAnswer; rated?: boo
                 <span class="text-xs text-muted tabular-nums">{{ t('aiTutor.left', { count: status()!.remainingToday }) }}</span>
                 <button type="button" class="btn-icon" [attr.aria-label]="t('aiTutor.close')" (click)="open.set(false)"><mat-icon svgIcon="x" class="icon-size-5" /></button>
               </header>
-              <div class="flex grow flex-col gap-3 overflow-y-auto p-4" aria-live="polite">
+              <div #log class="flex grow flex-col gap-3 overflow-y-auto p-4" aria-live="polite">
                 <p class="rounded-ui bg-neutral-50 p-3 text-sm">{{ status()!.welcomeMessage || t('aiTutor.welcome') }}</p>
                 @for (turn of turns(); track $index) {
                   @if (turn.role === 'me') {
@@ -69,6 +69,7 @@ export class AiTutorComponent {
   lessonId = input<string | null>(null);
 
   private api = inject(AiTutorService);
+  private log = viewChild<ElementRef<HTMLElement>>('log');
   protected status = signal<AiStatus | null>(null);
   protected open = signal(false);
   protected busy = signal(false);
@@ -84,17 +85,23 @@ export class AiTutorComponent {
     });
   }
 
+  private scrollDown(): void {
+    setTimeout(() => { const el = this.log()?.nativeElement; if (el) el.scrollTop = el.scrollHeight; });
+  }
+
   protected send(): void {
     const text = this.question.trim();
     if (text.length < 5 || this.busy()) return;
     this.question = '';
     this.turns.update(t => [...t, { role: 'me', text }]);
+    this.scrollDown();
     this.busy.set(true);
     this.api.ask(this.org(), this.courseId(), text, this.lessonId()).subscribe({
       next: a => {
         this.busy.set(false);
         this.status.update(s => (s ? { ...s, remainingToday: a.remainingToday } : s));
         this.turns.update(t => [...t, { role: 'tutor', text: a.answer, answer: a, note: a.refused ? 'refused' : undefined }]);
+        this.scrollDown();
       },
       error: (e: HttpErrorResponse) => {
         this.busy.set(false);
@@ -103,6 +110,7 @@ export class AiTutorComponent {
           return;
         }
         this.turns.update(t => [...t, { role: 'tutor', text: '', note: e.status === 429 ? 'limit' : 'busy' }]);
+        this.scrollDown();
         if (e.status === 429) this.status.update(s => (s ? { ...s, remainingToday: 0 } : s));
       },
     });
