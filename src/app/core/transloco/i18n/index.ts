@@ -1,4 +1,5 @@
 import { academics } from './academics';
+import { ai } from './ai';
 import { assess } from './assess';
 import { auth } from './auth';
 import { builder } from './builder';
@@ -18,7 +19,7 @@ type Lang = 'ar' | 'en';
 type Section = Record<Lang, Record<string, unknown>>;
 
 /** Every feature's texts merged per language (feature keys are top-level, so they never collide). */
-const sections: Section[] = [common, auth, staff, portal, learn, assess, builder, workspace, academics, landing, overview, market, platformConsole, legal, insights];
+const sections: Section[] = [common, auth, staff, portal, learn, assess, builder, workspace, academics, landing, overview, market, platformConsole, legal, insights, ai];
 
 export const translations = {
   ar: Object.assign({}, ...sections.map(s => s.ar)),

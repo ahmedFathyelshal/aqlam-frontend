@@ -10,6 +10,7 @@ import { tap } from 'rxjs/operators';
 
 import { CourseBuilderStateService } from '../builder/course-builder-state.service';
 import { ApiValidationError } from '@/app/core/utils/api-error.utils';
+import { AiSettingsComponent } from '../ai-settings/ai-settings.component';
 import { OrgContextService } from '@/app/core/organizations/org-context.service';
 import {
   CourseChapter,
@@ -33,6 +34,7 @@ type DrawerTarget =
   selector: 'app-curriculum-workspace',
   standalone: true,
   imports: [
+    AiSettingsComponent,
     CommonModule,
     RouterLink,
     MatIconModule,

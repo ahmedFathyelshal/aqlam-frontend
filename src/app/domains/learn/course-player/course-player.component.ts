@@ -31,6 +31,7 @@ import { I18nService } from '@/app/core/transloco/i18n.service';
 import { AqLogo } from '@/app/shared/ui/logo';
 import { AqVideoWatermark } from '@/app/shared/ui/video-watermark';
 
+import { AiTutorComponent } from '../ai-tutor/ai-tutor.component';
 import { AssignmentPanelComponent } from '../assignment-panel/assignment-panel.component';
 import { QuizPanelComponent } from '../quiz-panel/quiz-panel.component';
 
@@ -43,6 +44,7 @@ const HEARTBEAT_MS = 15_000;
 @Component({
   selector: 'app-course-player',
   imports: [
+    AiTutorComponent,
     AssignmentPanelComponent,
     AqLogo,
     AqVideoWatermark,
