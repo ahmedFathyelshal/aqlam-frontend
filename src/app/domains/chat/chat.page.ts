@@ -111,10 +111,14 @@ const POLL_MS = 8000;
                 </div>
               }
             </div>
+            @if (suggestNote()) { <p class="px-4 pb-1 text-sm text-muted" role="status">{{ suggestNote() }}</p> }
             @if (error()) { <p class="px-4 pb-1 text-sm text-danger-700" role="alert">{{ error() }}</p> }
             <form class="flex items-end gap-2 border-t border-line p-3" (ngSubmit)="send()">
               <textarea dir="auto" class="input grow resize-none" rows="1" name="body" maxlength="2000" [placeholder]="t('chat.placeholder')" [attr.aria-label]="t('chat.placeholder')"
                         [(ngModel)]="draft" (keydown.enter)="enter($event)"></textarea>
+              @if (c.otherRole === 'Student' || c.otherRole === 'Parent') {
+                <button type="button" class="btn btn-ghost" [disabled]="suggesting()" (click)="suggest(c)"><mat-icon svgIcon="sparkles" class="icon-size-5" />{{ t(suggesting() ? 'chat.suggesting' : 'chat.suggest') }}</button>
+              }
               <button type="submit" class="btn btn-primary" [disabled]="sending() || !draft.trim()"><mat-icon svgIcon="send" class="icon-size-5" />{{ t('chat.send') }}</button>
             </form>
           } @else {
@@ -142,6 +146,8 @@ export default class ChatPage {
   protected draft = '';
   protected sending = signal(false);
   protected error = signal('');
+  protected suggesting = signal(false);
+  protected suggestNote = signal('');
 
   protected picker = signal(false);
   protected schools = signal<ChatOrganization[]>([]);
@@ -246,6 +252,28 @@ export default class ChatPage {
       error: (err: unknown) => {
         this.sending.set(false);
         this.error.set(this.transloco.translate((err as HttpErrorResponse).status === 429 ? 'chat.tooFast' : 'chat.cannot'));
+      },
+    });
+  }
+
+  /** Fills the box with a draft from the teacher's lessons; the teacher edits it and presses send. */
+  protected suggest(c: ChatConversation): void {
+    this.suggesting.set(true);
+    this.suggestNote.set('');
+    this.error.set('');
+    this.chat.suggestReply(c.organizationSlug, c.id).subscribe({
+      next: s => {
+        this.suggesting.set(false);
+        if (s.status === 'Ready' && s.text) {
+          this.draft = s.text;
+          this.suggestNote.set(this.transloco.translate('chat.suggestReady', { sources: s.sources.join('، ') }));
+        } else {
+          this.suggestNote.set(this.transloco.translate('chat.suggest' + s.status));
+        }
+      },
+      error: (err: unknown) => {
+        this.suggesting.set(false);
+        this.error.set(this.transloco.translate((err as HttpErrorResponse).status === 429 ? 'chat.suggestLimit' : 'chat.cannot'));
       },
     });
   }

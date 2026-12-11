@@ -11,6 +11,7 @@ export type ChatConversation = {
   id: string;
   organizationId: string;
   organizationName: string;
+  organizationSlug: string;
   otherUserId: string;
   otherName: string;
   otherRole: string;
@@ -21,6 +22,7 @@ export type ChatConversation = {
 };
 export type ChatMessage = { id: string; senderUserId: string; mine: boolean; body: string | null; isHidden: boolean; createdAtUtc: string };
 export type ChatThread = { conversation: ChatConversation; messages: ChatMessage[] };
+export type ChatSuggestion = { status: 'Ready' | 'NoQuestion' | 'NoCourses' | 'NotCovered'; text: string | null; sources: string[]; provider: string };
 export type ChatContact = { userId: string; name: string; role: string };
 export type ChatOrganization = { id: string; name: string };
 
@@ -68,6 +70,11 @@ export class ChatService {
 
   send(id: string, body: string): Observable<ChatMessage> {
     return this.http.post<ApiResponse<ChatMessage>>(url(`/conversations/${id}/messages`), { body }).pipe(map(r => r.data));
+  }
+
+  /** A draft reply from the teacher's own lessons; never sent by itself. */
+  suggestReply(orgSlug: string, id: string): Observable<ChatSuggestion> {
+    return this.http.post<ApiResponse<ChatSuggestion>>(`${environment.apiUrl}/orgs/${encodeURIComponent(orgSlug)}/chat/conversations/${id}/suggest-reply`, null).pipe(map(r => r.data));
   }
 
   report(messageId: string, reason: string): Observable<unknown> {
