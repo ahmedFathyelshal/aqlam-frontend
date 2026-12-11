@@ -18,6 +18,9 @@ export const routes: Route[] = [
   // Parents
   { path: 'parent', loadChildren: () => import('./domains/parent/routes') },
 
+  // Messages (every signed-in user)
+  { path: 'chat', loadChildren: () => import('./domains/chat/routes') },
+
   // Course player (students; staff preview)
   { path: 'learn', loadChildren: () => import('./domains/learn/routes') },
 

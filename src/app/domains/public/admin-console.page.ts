@@ -12,7 +12,11 @@ import { errorMessages } from '@/app/core/utils/api-error.utils';
 type PlatformUser = { id: string; userName: string; fullName: string; email: string | null; phone: string | null; locked: boolean; mustChangePassword: boolean; organizations: string[] };
 type PlatformOrg = { id: string; name: string; slug: string; type: string; status: 'Active' | 'Suspended' | 'Archived'; countryCode: string };
 type AuditRow = { id: string; atUtc: string; action: string; actor: string | null; target: string | null; organization: string | null; details: string | null };
-type Tab = 'users' | 'orgs' | 'requests' | 'reviews' | 'payouts' | 'payments' | 'audit';
+type Tab = 'users' | 'orgs' | 'requests' | 'reviews' | 'payouts' | 'payments' | 'chat' | 'audit';
+type ChatReportRow = {
+  id: string; messageId: string; organizationName: string; reporterName: string; reason: string; createdAtUtc: string; resolved: boolean; messageHidden: boolean;
+  context: { messageId: string; senderName: string; body: string; createdAtUtc: string; isReported: boolean; isHidden: boolean }[];
+};
 type PaymentRow = {
   id: string; status: string; courseTitle: string; amount: number; currency: string; organizationName: string; organizationSlug: string;
   studentName: string; paidByName: string | null; createdAtUtc: string; completedAtUtc: string | null; refundedAtUtc: string | null; refundReason: string | null;
@@ -192,6 +196,28 @@ const PAGE = 50;
               }
             </section>
           }
+          @case ('chat') {
+            <p class="field-hint">{{ t('chatAdmin.hint') }}</p>
+            <section class="flex flex-col gap-3">
+              @for (r of chatReports(); track r.id) {
+                <article class="card flex flex-col gap-3 p-4">
+                  <p class="text-sm text-muted">{{ r.organizationName }} · {{ t('chatAdmin.by', { name: r.reporterName }) }} · <span dir="ltr">{{ formatTime(r.createdAtUtc) }}</span></p>
+                  <p class="font-bold break-words">{{ r.reason }}</p>
+                  <ul class="flex flex-col gap-1 rounded-ui bg-neutral-50 p-3 text-sm">
+                    @for (l of r.context; track l.messageId) {
+                      <li [class.font-extrabold]="l.isReported" [class.text-danger-700]="l.isReported"><span class="text-muted">{{ l.senderName }}:</span> {{ l.body }}</li>
+                    }
+                  </ul>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-danger btn-sm" (click)="resolveChatReport(r, true)">{{ t('chatAdmin.hide') }}</button>
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="resolveChatReport(r, false)">{{ t('chatAdmin.keep') }}</button>
+                  </div>
+                </article>
+              } @empty {
+                <p class="card px-5 py-8 text-center text-muted">{{ t('chatAdmin.empty') }}</p>
+              }
+            </section>
+          }
           @case ('audit') {
             <form class="flex flex-wrap gap-2" (submit)="$event.preventDefault(); loadAudit(true)">
               <input class="input min-w-40 flex-1" dir="ltr" [attr.aria-label]="t('console.auditFilter')" [placeholder]="t('console.auditFilter')" [value]="auditAction()" (input)="auditAction.set($any($event.target).value)" />
@@ -236,6 +262,7 @@ export default class AdminConsolePage {
     { id: 'reviews', label: 'console.tabReviews' },
     { id: 'payouts', label: 'console.tabPayouts' },
     { id: 'payments', label: 'console.tabPayments' },
+    { id: 'chat', label: 'chatAdmin.tab' },
     { id: 'audit', label: 'console.tabAudit' },
   ];
   protected tab = signal<Tab>('users');
@@ -250,6 +277,7 @@ export default class AdminConsolePage {
   protected reviews = signal<AdminReview[]>([]);
   protected payouts = signal<PayoutRow[]>([]);
   protected payments = signal<PaymentRow[]>([]);
+  protected chatReports = signal<ChatReportRow[]>([]);
   protected paymentSearch = signal('');
   protected requestNote = signal('');
   protected auditAction = signal('');
@@ -269,6 +297,7 @@ export default class AdminConsolePage {
     if (tab === 'reviews') this.loadReviews();
     if (tab === 'payouts') this.loadPayouts();
     if (tab === 'payments') this.loadPayments();
+    if (tab === 'chat') this.loadChatReports();
   }
 
   protected searchUsers(): void {
@@ -298,6 +327,14 @@ export default class AdminConsolePage {
 
   protected loadPayouts(): void {
     this.get<PayoutRow[]>('/platform/payouts').subscribe(r => this.payouts.set(r));
+  }
+
+  protected loadChatReports(): void {
+    this.get<ChatReportRow[]>('/platform/chat/reports?openOnly=true').subscribe(r => this.chatReports.set(r));
+  }
+
+  protected resolveChatReport(report: ChatReportRow, hideMessage: boolean): void {
+    this.postBody(`/platform/chat/reports/${report.id}/resolve`, { hideMessage }).subscribe(() => this.loadChatReports());
   }
 
   protected loadPayments(): void {

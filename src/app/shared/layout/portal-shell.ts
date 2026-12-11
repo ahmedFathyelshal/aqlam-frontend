@@ -3,6 +3,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
+import { ChatLink } from '@/app/shared/components/chat-link';
 import { NotificationBell } from '@/app/shared/components/notification-bell/notification-bell';
 import { AqLogo } from '@/app/shared/ui/logo';
 import { AqUserMenu } from '@/app/shared/ui/user-menu';
@@ -17,7 +18,7 @@ export type PortalNavItem = { key: string; icon: string; link: string; exact?: b
  */
 @Component({
   selector: 'aq-portal-shell',
-  imports: [MatIconModule, RouterOutlet, RouterLink, RouterLinkActive, TranslocoDirective, AqLogo, AqUserMenu, NotificationBell],
+  imports: [MatIconModule, RouterOutlet, RouterLink, RouterLinkActive, TranslocoDirective, AqLogo, AqUserMenu, NotificationBell, ChatLink],
   template: `
     <ng-container *transloco="let t">
       <div class="flex min-h-dvh flex-col bg-page">
@@ -46,6 +47,7 @@ export type PortalNavItem = { key: string; icon: string; link: string; exact?: b
               </nav>
             }
             <div class="flex-1"></div>
+            <chat-link />
             <notification-bell />
             <aq-user-menu />
           </div>

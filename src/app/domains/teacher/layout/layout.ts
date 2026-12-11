@@ -11,6 +11,7 @@ import { MembershipSummary, OrgContextService } from '@/app/core/organizations/o
 import { formatOrgDate, todayIn } from '@/app/core/organizations/org-date';
 import { Permission } from '@/app/core/organizations/permissions';
 import { I18nService } from '@/app/core/transloco/i18n.service';
+import { ChatLink } from '@/app/shared/components/chat-link';
 import { NotificationBell } from '@/app/shared/components/notification-bell/notification-bell';
 import { AqLogo } from '@/app/shared/ui/logo';
 import { AqOrgMark } from '@/app/shared/ui/org-mark';
@@ -28,7 +29,7 @@ const ROLE_ORDER = ['Owner', 'Admin', 'AcademicCoordinator', 'Teacher', 'Assista
  */
 @Component({
   selector: 'teacher-layout',
-  imports: [NgTemplateOutlet, MatIconModule, MatMenuModule, RouterOutlet, RouterLink, RouterLinkActive, TranslocoDirective, AqLogo, AqOrgMark, AqUserMenu, NotificationBell],
+  imports: [NgTemplateOutlet, MatIconModule, MatMenuModule, RouterOutlet, RouterLink, RouterLinkActive, TranslocoDirective, AqLogo, AqOrgMark, AqUserMenu, NotificationBell, ChatLink],
   template: `
     <ng-container *transloco="let t">
       <ng-template #menu>
@@ -123,6 +124,7 @@ const ROLE_ORDER = ['Owner', 'Admin', 'AcademicCoordinator', 'Teacher', 'Assista
             }
             <div class="flex-1"></div>
             <span class="hidden text-sm text-muted lg:inline">{{ today() }}</span>
+            <chat-link />
             <notification-bell />
             <aq-user-menu />
           </header>
