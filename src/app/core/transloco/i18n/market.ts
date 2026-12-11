@@ -515,7 +515,7 @@ export const market = {
         teacher: { kicker: 'للمعلمين المستقلين', title: 'صفحتك العامة ودوراتك وأكواد التفعيل', text: 'يجدك الطلاب في البحث، وتبيع بالدفع أو بالأكواد.' },
       },
     },
-    staffNav: { group: 'الظهور والمبيعات', publicPage: 'صفحتي العامة', earnings: 'أرباحي', wallet: 'المحفظة', codes: 'أكواد التفعيل', marketplaceAdmin: 'اختيارات أقلام' },
+    staffNav: { insights: 'الإحصاءات', group: 'الظهور والمبيعات', publicPage: 'صفحتي العامة', earnings: 'أرباحي', wallet: 'المحفظة', codes: 'أكواد التفعيل', marketplaceAdmin: 'اختيارات أقلام' },
   },
   en: {
     market: {
@@ -1032,6 +1032,6 @@ export const market = {
         teacher: { kicker: 'For independent teachers', title: 'Your public page, courses and activation codes', text: 'Students find you in search; sell by payment or codes.' },
       },
     },
-    staffNav: { group: 'Marketplace', publicPage: 'My public page', earnings: 'My earnings', wallet: 'Wallet', codes: 'Activation codes', marketplaceAdmin: 'Picks by أقلام' },
+    staffNav: { insights: 'Insights', group: 'Marketplace', publicPage: 'My public page', earnings: 'My earnings', wallet: 'Wallet', codes: 'Activation codes', marketplaceAdmin: 'Picks by أقلام' },
   },
 };

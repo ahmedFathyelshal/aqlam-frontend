@@ -191,6 +191,7 @@ export class TeacherLayout {
       items: [
         ...(runs ? [{ key: 'shell.courses', icon: 'book-open', path: 'dashboard', permission: 'courses.view' as Permission, mobile: true }] : []),
         { key: 'nav.questions', icon: 'library', path: 'questions', permission: 'courses.edit' as Permission },
+        { key: 'staffNav.insights', icon: 'chart-column', path: 'insights', permission: 'courses.view' as Permission },
       ].filter(allowed),
     });
     // Marketplace: the independent teacher's public page; earnings for anyone who sells (not schools).
