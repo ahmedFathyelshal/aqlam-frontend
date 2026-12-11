@@ -29,6 +29,7 @@ import { WatchTracker } from '@/app/core/learning/watch-tracker';
 import { formatOrgDate } from '@/app/core/organizations/org-date';
 import { I18nService } from '@/app/core/transloco/i18n.service';
 import { AqLogo } from '@/app/shared/ui/logo';
+import { AqVideoSource } from '@/app/shared/ui/video-source';
 import { AqVideoWatermark } from '@/app/shared/ui/video-watermark';
 
 import { AiTutorComponent } from '../ai-tutor/ai-tutor.component';
@@ -47,6 +48,7 @@ const HEARTBEAT_MS = 15_000;
     AiTutorComponent,
     AssignmentPanelComponent,
     AqLogo,
+    AqVideoSource,
     AqVideoWatermark,
     MatIconModule,
     MatProgressSpinnerModule,

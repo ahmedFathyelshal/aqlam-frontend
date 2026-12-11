@@ -52,6 +52,10 @@ export type LessonContent = {
   hostedVideo?: boolean;
   /** Text shown over a hosted video (the viewer's name). */
   watermark?: string | null;
+  /** The video address is an encrypted stream (HLS), played with hls.js. */
+  streaming?: boolean;
+  /** The stream is still being prepared; the video cannot be watched yet. */
+  videoPreparing?: boolean;
   watchedPercent: number;
 };
 

@@ -1,3 +1,4 @@
+import { AqVideoSource } from '@/app/shared/ui/video-source';
 import { NgTemplateOutlet } from '@angular/common';
 import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -45,7 +46,7 @@ const TYPE_ICON: Record<string, string> = { Video: 'circle-play', Article: 'file
 /** Public course page /courses/{slug} (story 3.5.1): what you get, try a free lesson, then join, buy or use a code. */
 @Component({
   selector: 'app-market-course',
-  imports: [NgTemplateOutlet, RouterLink, MatIconModule, TranslocoDirective, AqCourseThumb, AqMonogram, AqCodeRedeem, AqReviews, AqStars, NotFoundBlock],
+  imports: [NgTemplateOutlet, RouterLink, MatIconModule, TranslocoDirective, AqCourseThumb, AqMonogram, AqCodeRedeem, AqReviews, AqStars, AqVideoSource, NotFoundBlock],
   template: `
     <ng-container *transloco="let t">
       @if (missing()) {
@@ -237,7 +238,7 @@ const TYPE_ICON: Record<string, string> = { Video: 'circle-play', Article: 'file
             @if (embed(); as src) {
               <div class="aspect-video bg-black"><iframe [src]="src" class="size-full" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen [title]="p.title"></iframe></div>
             } @else if (fileUrl(); as file) {
-              <video class="aspect-video w-full bg-black" [src]="file" controls preload="metadata"></video>
+              <video class="aspect-video w-full bg-black" [aqVideoSource]="file" [aqStreaming]="!!p.streaming" controls preload="metadata" controlsList="nodownload" (contextmenu)="$event.preventDefault()"></video>
             } @else if (p.videoUrl) {
               <p class="px-4 pb-4"><a class="text-white underline" [href]="p.videoUrl" target="_blank" rel="noopener">{{ t('market.course.videoLink') }}</a></p>
             }

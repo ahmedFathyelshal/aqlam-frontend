@@ -74,7 +74,9 @@
 
               @switch (l.type) {
                 @case ('Video') {
-                  @if (videoSource(); as source) {
+                  @if (l.videoPreparing) {
+                    <p class="card p-5 text-muted" role="status">{{ t('player.videoPreparing') }}</p>
+                  } @else if (videoSource(); as source) {
                     @switch (source.kind) {
                       @case ('file') {
                         <div #videoFrame class="relative rounded-ui bg-black">
@@ -82,7 +84,7 @@
                                  [attr.controlsList]="l.hostedVideo ? 'nodownload nofullscreen noremoteplayback' : 'nodownload'"
                                  [attr.disablePictureInPicture]="l.hostedVideo ? '' : null"
                                  (contextmenu)="l.hostedVideo && $event.preventDefault()"
-                                 [src]="$any(source).url" (loadedmetadata)="onVideoReady(video)" (timeupdate)="onVideoTime(video)"
+                                 [aqVideoSource]="$any(source).url" [aqStreaming]="!!l.streaming" (loadedmetadata)="onVideoReady(video)" (timeupdate)="onVideoTime(video)"
                                  (pause)="onVideoPausedOrEnded()" (ended)="onVideoPausedOrEnded()"></video>
                           @if (l.hostedVideo && l.watermark) {
                             <aq-video-watermark [text]="l.watermark" />
