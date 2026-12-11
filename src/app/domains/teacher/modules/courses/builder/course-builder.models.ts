@@ -40,6 +40,8 @@ export interface LessonResource {
   resourceUrl: string;
   type: ResourceType;
   isDownloadable: boolean;
+  /** A file kept by the platform (replaces the link). */
+  fileAssetId?: string | null;
 }
 
 export interface CourseLesson {

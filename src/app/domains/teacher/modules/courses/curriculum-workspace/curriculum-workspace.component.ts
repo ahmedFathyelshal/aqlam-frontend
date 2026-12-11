@@ -22,7 +22,7 @@ import {
   ResourceType
 } from '../builder/course-builder.models';
 import { ConfirmService } from '@/app/shared/ui/confirm.service';
-import { VIDEO_TYPES, VideoUploadService } from '@/app/core/media/video-upload.service';
+import { FILE_TYPES, VIDEO_TYPES, VideoUploadService } from '@/app/core/media/video-upload.service';
 import { errorMessages } from '@/app/core/utils/api-error.utils';
 
 type DrawerTarget =
@@ -56,6 +56,8 @@ export default class CurriculumWorkspaceComponent {
   private fileNames = new Map<string, string>();
   /** Which lesson is uploading, and how far it is. */
   protected uploading = signal<{ chapter: number; lesson: number; percent: number } | null>(null);
+  /** Which attachment is uploading, and how far it is. */
+  protected uploadingFile = signal<{ chapter: number; lesson: number; resource: number; percent: number } | null>(null);
 
   isPublishing = signal(false);
   /** What still blocks publishing (from the server's checklist). */
@@ -169,6 +171,7 @@ export default class CurriculumWorkspaceComponent {
                   resourceUrl: r.resourceUrl ?? '',
                   type: (r.type as ResourceType) ?? ResourceType.File,
                   isDownloadable: r.isDownloadable !== false,
+                  fileAssetId: r.fileAssetId ?? null,
                 })),
               })),
             })),
@@ -342,6 +345,36 @@ export default class CurriculumWorkspaceComponent {
     } finally {
       this.uploading.set(null);
     }
+  }
+
+  /** Sends an attachment to the platform's storage; students get it only through the lesson, as a short-lived link. */
+  async uploadResourceFile(chapterIndex: number, lessonIndex: number, resourceIndex: number, event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (!FILE_TYPES.includes(file.type)) {
+      this.snackBar.open(this.transloco.translate('cw.badFileType'), '✓', { duration: 6000 });
+      return;
+    }
+    const at = (percent: number) => this.uploadingFile.set({ chapter: chapterIndex, lesson: lessonIndex, resource: resourceIndex, percent });
+    at(0);
+    try {
+      const stored = await this.uploader.uploadFile(file, at);
+      this.updateResourceField(chapterIndex, lessonIndex, resourceIndex, 'fileAssetId', stored.id);
+      this.updateResourceField(chapterIndex, lessonIndex, resourceIndex, 'resourceUrl', '');
+      const current = this.chapters()[chapterIndex]?.lessons[lessonIndex]?.resources[resourceIndex];
+      if (!current?.displayName || current.displayName === 'New Resource') this.updateResourceField(chapterIndex, lessonIndex, resourceIndex, 'displayName', stored.fileName.replace(/\.[^.]+$/, ''));
+    } catch (error) {
+      const message = error instanceof HttpErrorResponse ? errorMessages(error, '').join(' ') : '';
+      this.snackBar.open(message || this.transloco.translate('cw.uploadFileFailed'), '✓', { duration: 7000 });
+    } finally {
+      this.uploadingFile.set(null);
+    }
+  }
+
+  removeResourceFile(chapterIndex: number, lessonIndex: number, resourceIndex: number) {
+    this.updateResourceField(chapterIndex, lessonIndex, resourceIndex, 'fileAssetId', null);
   }
 
   removeUploadedVideo(chapterIndex: number, lessonIndex: number) {

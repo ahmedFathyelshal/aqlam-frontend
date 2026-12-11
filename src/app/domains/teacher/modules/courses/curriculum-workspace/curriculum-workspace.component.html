@@ -221,10 +221,28 @@
                             <span class="text-sm">{{ t('cw.displayName') }}</span>
                             <input class="input min-h-10" [value]="res.displayName" (input)="updateResourceField(ci, li, r, 'displayName', $any($event.target).value)" />
                           </label>
-                          <label class="field">
-                            <span class="text-sm">{{ t('cw.url') }}</span>
-                            <input class="input min-h-10" dir="ltr" inputmode="url" [value]="res.resourceUrl" (input)="updateResourceField(ci, li, r, 'resourceUrl', $any($event.target).value)" />
-                          </label>
+                          @if (res.fileAssetId) {
+                            <div class="flex items-center gap-2 rounded-ui border border-line px-3 py-2">
+                              <mat-icon svgIcon="paperclip" class="icon-size-5 text-primary-700" />
+                              <span class="min-w-0 flex-1 text-sm">{{ t('cw.hostedFile') }}</span>
+                              <button type="button" class="btn btn-ghost btn-sm" (click)="removeResourceFile(ci, li, r)">{{ t('cw.useLinkInstead') }}</button>
+                            </div>
+                          } @else if (uploadingFile(); as up) {
+                            @if (up.chapter === ci && up.lesson === li && up.resource === r) {
+                              <progress class="w-full" max="100" [value]="up.percent"></progress>
+                              <span class="field-hint" role="status">{{ t('cw.uploading', { percent: up.percent }) }}</span>
+                            }
+                          } @else {
+                            <label class="field">
+                              <span class="text-sm">{{ t('cw.uploadFile') }}</span>
+                              <input type="file" class="input" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.txt" (change)="uploadResourceFile(ci, li, r, $event)" />
+                              <span class="field-hint">{{ t('cw.uploadFileHint') }}</span>
+                            </label>
+                            <label class="field">
+                              <span class="text-sm">{{ t('cw.orUrl') }}</span>
+                              <input class="input min-h-10" dir="ltr" inputmode="url" [value]="res.resourceUrl" (input)="updateResourceField(ci, li, r, 'resourceUrl', $any($event.target).value)" />
+                            </label>
+                          }
                           <label class="check"><input type="checkbox" [checked]="res.isDownloadable" (change)="updateResourceField(ci, li, r, 'isDownloadable', $any($event.target).checked)" />{{ t('cw.downloadable') }}</label>
                         </div>
                       } @empty {

@@ -12,6 +12,20 @@ type UploadTicket = { videoId: string; method: string; url: string; headers: Rec
 /** Video types the server accepts (browsers play these without conversion). */
 export const VIDEO_TYPES = ['video/mp4', 'video/webm'];
 
+/** Attachment types the server accepts (documents and images; no web pages or archives). */
+export const FILE_TYPES = [
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-powerpoint',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'image/png',
+  'image/jpeg',
+  'text/plain',
+];
+
 /**
  * Uploads a lesson video: asks the API for an upload address, sends the file straight to the storage (not through the
  * API), then confirms. The file is sent with XMLHttpRequest, without cookies, because the bucket is on another origin
@@ -22,9 +36,19 @@ export class VideoUploadService {
   private http = inject(HttpClient);
   private org = inject(OrgContextService);
 
-  async upload(file: File, onProgress: (percent: number) => void): Promise<UploadedVideo> {
+  /** A lesson video. */
+  upload(file: File, onProgress: (percent: number) => void): Promise<UploadedVideo> {
+    return this.run(file, '', onProgress);
+  }
+
+  /** A lesson attachment (PDF, Office document, image), kept by the platform and shown only to enrolled students. */
+  uploadFile(file: File, onProgress: (percent: number) => void): Promise<UploadedVideo> {
+    return this.run(file, '/files', onProgress);
+  }
+
+  private async run(file: File, suffix: string, onProgress: (percent: number) => void): Promise<UploadedVideo> {
     const base = `${environment.apiUrl}/orgs/${this.org.requireActiveSlug()}/videos`;
-    const ticket = (await firstValueFrom(this.http.post<ApiResponse<UploadTicket>>(base, {
+    const ticket = (await firstValueFrom(this.http.post<ApiResponse<UploadTicket>>(base + suffix, {
       fileName: file.name, contentType: file.type, sizeBytes: file.size,
     }))).data;
 
