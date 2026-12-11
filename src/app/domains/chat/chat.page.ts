@@ -114,7 +114,7 @@ const POLL_MS = 8000;
             @if (suggestNote()) { <p class="px-4 pb-1 text-sm text-muted" role="status">{{ suggestNote() }}</p> }
             @if (error()) { <p class="px-4 pb-1 text-sm text-danger-700" role="alert">{{ error() }}</p> }
             <form class="flex items-end gap-2 border-t border-line p-3" (ngSubmit)="send()">
-              <textarea dir="auto" class="input grow resize-none" rows="1" name="body" maxlength="2000" [placeholder]="t('chat.placeholder')" [attr.aria-label]="t('chat.placeholder')"
+              <textarea dir="auto" class="input grow resize-none field-sizing-content max-h-48 min-h-11" rows="1" name="body" maxlength="2000" [placeholder]="t('chat.placeholder')" [attr.aria-label]="t('chat.placeholder')"
                         [(ngModel)]="draft" (keydown.enter)="enter($event)"></textarea>
               @if (c.otherRole === 'Student' || c.otherRole === 'Parent') {
                 <button type="button" class="btn btn-ghost" [disabled]="suggesting()" (click)="suggest(c)"><mat-icon svgIcon="sparkles" class="icon-size-5" />{{ t(suggesting() ? 'chat.suggesting' : 'chat.suggest') }}</button>
@@ -148,6 +148,7 @@ export default class ChatPage {
   protected error = signal('');
   protected suggesting = signal(false);
   protected suggestNote = signal('');
+  private suggested = '';
 
   protected picker = signal(false);
   protected schools = signal<ChatOrganization[]>([]);
@@ -266,8 +267,12 @@ export default class ChatPage {
         this.suggesting.set(false);
         if (s.status === 'Ready' && s.text) {
           this.draft = s.text;
+          this.suggested = s.text;
           this.suggestNote.set(this.transloco.translate('chat.suggestReady', { sources: s.sources.join('، ') }));
         } else {
+          // An earlier suggestion the teacher has not touched would look like the answer to this question: remove it. Their own words stay.
+          if (this.suggested && this.draft === this.suggested) this.draft = '';
+          this.suggested = '';
           this.suggestNote.set(this.transloco.translate('chat.suggest' + s.status));
         }
       },
