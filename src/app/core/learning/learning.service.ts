@@ -28,6 +28,8 @@ export type LearnerCourse = {
   resumeLessonId: string | null;
   status: string;
   subtitle: string | null;
+  teacherName: string | null;
+  teacherUserId: string | null;
   thumbnailUrl: string | null;
   title: string;
 };

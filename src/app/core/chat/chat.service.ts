@@ -24,7 +24,7 @@ export type ChatMessage = { id: string; senderUserId: string; mine: boolean; bod
 export type ChatThread = { conversation: ChatConversation; messages: ChatMessage[] };
 export type ChatSuggestion = { status: 'Ready' | 'NoQuestion' | 'NoCourses' | 'NotCovered'; text: string | null; sources: string[]; provider: string };
 export type ChatContact = { userId: string; name: string; role: string };
-export type ChatOrganization = { id: string; name: string };
+export type ChatOrganization = { id: string; name: string; slug: string };
 
 /** One-to-one chat between staff, students and the parents of a school's students. */
 @Injectable({ providedIn: 'root' })

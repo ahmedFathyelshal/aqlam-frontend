@@ -3,6 +3,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
+import { MessageButton } from '@/app/shared/components/message-button';
 import { AuthService } from '@/app/core/auth/auth.service';
 import { OrgContextService } from '@/app/core/organizations/org-context.service';
 import { ClassDetail, Member, RosterResult, SchoolService, TeachingAssignment } from '@/app/core/school/school.service';
@@ -14,7 +15,7 @@ import { ClassForm } from './class-form';
 /** One class: subjects with their teachers (each subject is a course) and the roster. */
 @Component({
   selector: 'app-class-detail',
-  imports: [MatIconModule, RouterLink, TranslocoDirective, ClassForm],
+  imports: [MatIconModule, MessageButton, RouterLink, TranslocoDirective, ClassForm],
   template: `
     <ng-container *transloco="let t">
       <div class="page">
@@ -149,6 +150,7 @@ import { ClassForm } from './class-form';
                     <p class="truncate font-bold">{{ s.fullName }}</p>
                     <p class="text-sm text-muted"><span dir="ltr">{{ s.userName }}</span>{{ s.gender ? ' · ' + t('gender.' + s.gender) : '' }}</p>
                   </div>
+                  <aq-message-button [school]="org" [user]="s.userId" />
                   @if (canManage()) {
                     <button type="button" class="btn-icon" [attr.aria-label]="t('classes.detail.removeStudent')" (click)="removeStudent(s.userId)"><mat-icon svgIcon="x" class="icon-size-5" /></button>
                   }
@@ -272,7 +274,7 @@ export default class ClassDetailComponent {
     this.school.classDetail(this.org, this.classId).subscribe(d => this.detail.set(d));
   }
 
-  private get org(): string {
+  protected get org(): string {
     return this.orgContext.requireActiveSlug();
   }
 }

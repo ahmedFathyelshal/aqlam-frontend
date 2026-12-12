@@ -15,7 +15,7 @@ export type ChildOverview = {
   userId: string;
   fullName: string;
   classes: string[];
-  courses: { courseId: string; title: string; progressPercent: number; lastAccessedAtUtc: string | null }[];
+  courses: { courseId: string; title: string; progressPercent: number; lastAccessedAtUtc: string | null; teacherUserId: string | null; teacherName: string | null }[];
   attendance: {
     present: number;
     absent: number;

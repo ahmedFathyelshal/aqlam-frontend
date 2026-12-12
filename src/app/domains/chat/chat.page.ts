@@ -196,6 +196,22 @@ export default class ChatPage {
     this.chat.organizations().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(list => {
       this.schools.set(list);
       if (list[0]) this.pickSchool(list[0].id);
+      this.openFromLink(list);
+    });
+  }
+
+  /** A "Message ..." button elsewhere in the app links here with the school and the person: open (or start) that conversation. */
+  private openFromLink(schools: ChatOrganization[]): void {
+    const { school, user } = this.route.snapshot.queryParams as { school?: string; user?: string };
+    if (!school || !user) return;
+    const target = schools.find(s => s.slug === school);
+    if (!target) {
+      this.error.set(this.transloco.translate('chat.cannot'));
+      return;
+    }
+    this.chat.start(target.id, user).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: c => void this.router.navigate(['/chat', c.id], { replaceUrl: true }),
+      error: () => this.error.set(this.transloco.translate('chat.cannot')),
     });
   }
 

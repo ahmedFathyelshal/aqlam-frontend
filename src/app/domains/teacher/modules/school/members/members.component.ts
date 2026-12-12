@@ -2,6 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 
+import { AuthService } from '@/app/core/auth/auth.service';
+import { MessageButton } from '@/app/shared/components/message-button';
 import { OrgContextService } from '@/app/core/organizations/org-context.service';
 import { OrgShortDayPipe } from '@/app/core/organizations/org-date';
 import { Gender, Member, MemberImportReport, ParentInvite, ParentLink, SchoolService } from '@/app/core/school/school.service';
@@ -12,7 +14,7 @@ const ROLES = ['Student', 'Parent', 'Teacher', 'Assistant', 'AcademicCoordinator
 /** Member directory: add people, bulk import from Excel, approvals, gender (for boys'/girls' classes) and parents. */
 @Component({
   selector: 'app-members',
-  imports: [MatIconModule, TranslocoDirective, OrgShortDayPipe],
+  imports: [MatIconModule, MessageButton, TranslocoDirective, OrgShortDayPipe],
   template: `
     <ng-container *transloco="let t">
       <div class="page">
@@ -120,6 +122,7 @@ const ROLES = ['Student', 'Parent', 'Teacher', 'Assistant', 'AcademicCoordinator
                   <span class="badge" [class]="m.status === 'Pending' ? 'badge-warning' : 'badge-neutral'">{{ t('members.status.' + m.status) }}</span>
                 }
                 <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                  @if (m.status === 'Active' && m.userId !== me()) { <aq-message-button [school]="org" [user]="m.userId" /> }
                   @if (canManage() && m.status === 'Pending') {
                     <button type="button" class="btn btn-primary btn-sm" (click)="approve(m)">{{ t('members.approve') }}</button>
                   }
@@ -181,6 +184,8 @@ const ROLES = ['Student', 'Parent', 'Teacher', 'Assistant', 'AcademicCoordinator
 })
 export default class MembersComponent {
   protected orgContext = inject(OrgContextService);
+  private auth = inject(AuthService);
+  protected me = computed(() => this.auth.user()?.id);
   private school = inject(SchoolService);
   private transloco = inject(TranslocoService);
 
@@ -322,7 +327,7 @@ export default class MembersComponent {
     this.school.members(this.org).subscribe(m => this.members.set(m));
   }
 
-  private get org(): string {
+  protected get org(): string {
     return this.orgContext.requireActiveSlug();
   }
 }

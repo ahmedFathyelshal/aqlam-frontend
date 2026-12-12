@@ -3,6 +3,8 @@ export const chat = {
   ar: {
     chat: {
       title: 'الرسائل',
+      message: 'راسل',
+      messageTeacher: 'راسل المعلم',
       new: 'رسالة جديدة',
       empty: 'لا توجد محادثات بعد.',
       pick: 'اختر محادثة أو ابدأ رسالة جديدة.',
@@ -47,6 +49,8 @@ export const chat = {
   en: {
     chat: {
       title: 'Messages',
+      message: 'Message',
+      messageTeacher: 'Message the teacher',
       new: 'New message',
       empty: 'No conversations yet.',
       pick: 'Choose a conversation or start a new message.',

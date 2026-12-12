@@ -32,6 +32,7 @@ import { AqLogo } from '@/app/shared/ui/logo';
 import { AqVideoSource } from '@/app/shared/ui/video-source';
 import { AqVideoWatermark } from '@/app/shared/ui/video-watermark';
 
+import { MessageButton } from '@/app/shared/components/message-button';
 import { AiTutorComponent } from '../ai-tutor/ai-tutor.component';
 import { AssignmentPanelComponent } from '../assignment-panel/assignment-panel.component';
 import { QuizPanelComponent } from '../quiz-panel/quiz-panel.component';
@@ -46,6 +47,7 @@ const HEARTBEAT_MS = 15_000;
   selector: 'app-course-player',
   imports: [
     AiTutorComponent,
+    MessageButton,
     AssignmentPanelComponent,
     AqLogo,
     AqVideoSource,

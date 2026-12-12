@@ -10,6 +10,7 @@ import { formatShortDay, todayIn } from '@/app/core/organizations/org-date';
 import { AcademicsService, PublishedTerm } from '@/app/core/school/academics.service';
 import { Child, ChildOverview, FamilyService } from '@/app/core/school/family.service';
 import { I18nService } from '@/app/core/transloco/i18n.service';
+import { MessageButton } from '@/app/shared/components/message-button';
 import { PortalBrand } from '@/app/shared/layout/portal-brand';
 import { AqInkBar } from '@/app/shared/ui/ink-bar';
 import { courseAverages, dayCount, summarizeChild } from './child-summary';
@@ -34,7 +35,7 @@ type FeedItem = { key: string; tag: string; tone: string; text: string; when: st
 /** One child in one school: the judgement first, then attendance, grades and the latest events. Read-only. */
 @Component({
   selector: 'app-child-overview',
-  imports: [MatIconModule, RouterLink, TranslocoDirective, AqInkBar],
+  imports: [MatIconModule, MessageButton, RouterLink, TranslocoDirective, AqInkBar],
   template: `
     <ng-container *transloco="let t">
       <div class="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-4 sm:px-6 lg:px-8 lg:py-7">
@@ -133,6 +134,7 @@ type FeedItem = { key: string; tag: string; tone: string; text: string; when: st
                     </div>
                     <aq-ink-bar [percent]="averages().get(c.courseId) ?? 0" [height]="8" />
                     <p class="mt-1 text-sm text-muted">{{ t('parent.lessonsDone', { percent: c.progressPercent }) }}</p>
+                    @if (c.teacherUserId) { <aq-message-button [school]="org" [user]="c.teacherUserId" [teacher]="true" /> }
                   </div>
                 } @empty {
                   <p class="py-3 text-muted">{{ t('parent.noCourses') }}</p>
