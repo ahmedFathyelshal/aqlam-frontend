@@ -150,6 +150,7 @@ export type OrganizationSettings = {
   groupAttendanceGraceMinutes: number;
   /** Centers only. */
   teachersCreateCourses: boolean;
+  chatEnabled: boolean;
 };
 
 /** Classes, rosters, attendance, announcements, members and settings of an organization. */

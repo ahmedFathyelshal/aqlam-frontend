@@ -23,6 +23,9 @@ export const overview = {
       removeLogo: 'إزالة الشعار',
       teachersCreate: 'السماح للمعلمين بإنشاء دوراتهم',
       teachersCreateHint: 'عند الإيقاف ينشئ المركز الدورات من المجموعات والمواد، ويعمل كل معلم على دورات مواده فقط.',
+      chat: 'الرسائل',
+      chatHint: 'المراسلة داخل التطبيق بين فريق العمل والطلاب وأولياء الأمور. عند الإيقاف تبقى الرسائل السابقة مقروءة ولا يمكن الإرسال.',
+      chatEnabled: 'السماح بالمراسلة',
     },
     shell: { overview: 'نظرة عامة', courses: 'الدورات', switchOrg: 'تبديل الجهة', yourRole: 'دورك: {{role}}' },
     overview: {
@@ -157,6 +160,9 @@ export const overview = {
       removeLogo: 'Remove logo',
       teachersCreate: 'Teachers may create their own courses',
       teachersCreateHint: "When off, the center creates courses from its groups and subjects, and each teacher works only on their subjects' courses.",
+      chat: 'Messages',
+      chatHint: 'In-app messages between staff, students and parents. When off, old messages stay readable but nobody can send.',
+      chatEnabled: 'Allow messaging',
     },
     shell: { overview: 'Overview', courses: 'Courses', switchOrg: 'Switch organization', yourRole: 'Your role: {{role}}' },
     overview: {

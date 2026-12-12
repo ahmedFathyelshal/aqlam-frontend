@@ -164,6 +164,20 @@ const TIME_ZONES = ['Asia/Riyadh', 'Africa/Cairo', 'Asia/Dubai', 'Asia/Kuwait', 
                 </label>
               </div>
             </section>
+
+            <!-- Messages -->
+            <section class="grid gap-3 lg:grid-cols-[16rem_1fr] lg:gap-8" aria-labelledby="set-chat">
+              <div>
+                <h2 id="set-chat" class="section-title">{{ t('settingsSec.chat') }}</h2>
+                <p class="field-hint mt-1">{{ t('settingsSec.chatHint') }}</p>
+              </div>
+              <div class="card card-body">
+                <label class="check items-start">
+                  <input type="checkbox" class="mt-0.5" [checked]="s.chatEnabled" (change)="patch({ chatEnabled: $any($event.target).checked })" />
+                  <span class="font-bold">{{ t('settingsSec.chatEnabled') }}</span>
+                </label>
+              </div>
+            </section>
           </div>
 
           <!-- Save bar stays in reach on long forms -->

@@ -23,6 +23,8 @@ export type MembershipSummary = {
   logoUrl?: string | null;
   /** Centers only: whether teachers may create their own courses. */
   teachersCreateCourses?: boolean;
+  /** Whether the organization lets its people message each other. */
+  chatEnabled?: boolean;
 }
 
 const STAFF_ROLES = ['Owner', 'Admin', 'AcademicCoordinator', 'Teacher', 'Assistant', 'Finance'];
