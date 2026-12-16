@@ -17,6 +17,8 @@ export class PushService {
   readonly enabled = signal(false);
   readonly blocked = signal(false);
   readonly busy = signal(false);
+  /** Every kind of notification and whether it is pushed to this person's browsers. */
+  readonly types = signal<{ type: string; enabled: boolean }[]>([]);
 
   private key: string | null = null;
 
@@ -33,6 +35,28 @@ export class PushService {
     this.blocked.set(Notification.permission === 'denied');
     const registration = await navigator.serviceWorker.getRegistration('/push-sw.js');
     this.enabled.set(!!(await registration?.pushManager.getSubscription()) && Notification.permission === 'granted');
+    if (this.enabled()) await this.loadTypes();
+  }
+
+  private async loadTypes(): Promise<void> {
+    try {
+      const res = await firstValueFrom(this.http.get<ApiResponse<{ types: { type: string; enabled: boolean }[] }>>(ApiEndpoints.Me.PushPreferences));
+      this.types.set(res.data.types);
+    } catch {
+      /* the switch still works; the list just stays hidden */
+    }
+  }
+
+  /** Turns one kind of notification on or off for push (the bell still lists it either way). */
+  async setType(type: string, enabled: boolean): Promise<void> {
+    const previous = this.types();
+    const next = previous.map(t => (t.type === type ? { ...t, enabled } : t));
+    this.types.set(next);
+    try {
+      await firstValueFrom(this.http.put(ApiEndpoints.Me.PushPreferences, { muted: next.filter(t => !t.enabled).map(t => t.type) }));
+    } catch {
+      this.types.set(previous);
+    }
   }
 
   async enable(): Promise<void> {
@@ -53,6 +77,7 @@ export class PushService {
         this.http.post(ApiEndpoints.Me.PushSubscribe, { endpoint: json.endpoint, p256dh: json.keys?.['p256dh'], auth: json.keys?.['auth'] })
       );
       this.enabled.set(true);
+      await this.loadTypes();
     } finally {
       this.busy.set(false);
     }

@@ -26,6 +26,7 @@ export const ApiEndpoints = {
     PushKey: buildUrl('/me/push/key'),
     PushSubscribe: buildUrl('/me/push/subscriptions'),
     PushUnsubscribe: buildUrl('/me/push/unsubscribe'),
+    PushPreferences: buildUrl('/me/push/preferences'),
     Children: buildUrl('/me/children'),
   },
   School: {

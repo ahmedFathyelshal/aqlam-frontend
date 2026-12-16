@@ -43,6 +43,17 @@ import { I18nService } from '@/app/core/transloco/i18n.service';
                 <span class="text-muted">{{ t('notifications.pushOn') }}</span>
                 <button type="button" class="btn btn-ghost btn-sm" [disabled]="push.busy()" (click)="push.disable()">{{ t('notifications.pushStop') }}</button>
               </span>
+              @if (push.types().length) {
+                <fieldset class="mt-2 flex flex-col gap-1">
+                  <legend class="text-xs font-bold text-muted">{{ t('notifications.pushTypes') }}</legend>
+                  @for (ty of push.types(); track ty.type) {
+                    <label class="check">
+                      <input type="checkbox" [checked]="ty.enabled" (change)="push.setType(ty.type, $any($event.target).checked)" />
+                      {{ t('notifications.type.' + ty.type) }}
+                    </label>
+                  }
+                </fieldset>
+              }
             } @else {
               <button type="button" class="btn btn-ghost btn-sm" [disabled]="push.busy()" (click)="push.enable()">{{ t('notifications.pushOff') }}</button>
             }
