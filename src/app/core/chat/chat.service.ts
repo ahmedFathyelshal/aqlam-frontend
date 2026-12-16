@@ -19,6 +19,8 @@ export type ChatConversation = {
   lastMessageAtUtc: string | null;
   lastMessageMine: boolean;
   unreadCount: number;
+  /** False when the school switched chat off: the history stays readable but nothing can be sent. */
+  chatOpen: boolean;
 };
 export type ChatMessage = { id: string; senderUserId: string; mine: boolean; body: string | null; isHidden: boolean; createdAtUtc: string };
 export type ChatThread = { conversation: ChatConversation; messages: ChatMessage[] };

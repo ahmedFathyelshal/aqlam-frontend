@@ -113,14 +113,18 @@ const POLL_MS = 8000;
             </div>
             @if (suggestNote()) { <p class="px-4 pb-1 text-sm text-muted" role="status">{{ suggestNote() }}</p> }
             @if (error()) { <p class="px-4 pb-1 text-sm text-danger-700" role="alert">{{ error() }}</p> }
+            @if (!c.chatOpen) {
+              <p class="border-t border-line bg-neutral-50 px-4 py-4 text-center text-sm text-muted" role="status">{{ t('chat.closed', { school: c.organizationName }) }}</p>
+            } @else {
             <form class="flex items-end gap-2 border-t border-line p-3" (ngSubmit)="send()">
-              <textarea dir="auto" class="input grow resize-none field-sizing-content max-h-48 min-h-11" rows="1" name="body" maxlength="2000" [placeholder]="t('chat.placeholder')" [attr.aria-label]="t('chat.placeholder')"
+              <textarea dir="auto" class="input grow resize-none field-sizing-content max-h-48 min-h-11 !py-2.5 leading-6" rows="1" name="body" maxlength="2000" [placeholder]="t('chat.placeholder')" [attr.aria-label]="t('chat.placeholder')"
                         [(ngModel)]="draft" (keydown.enter)="enter($event)"></textarea>
               @if (c.otherRole === 'Student' || c.otherRole === 'Parent') {
                 <button type="button" class="btn btn-ghost" [disabled]="suggesting()" (click)="suggest(c)"><mat-icon svgIcon="sparkles" class="icon-size-5" />{{ t(suggesting() ? 'chat.suggesting' : 'chat.suggest') }}</button>
               }
               <button type="submit" class="btn btn-primary" [disabled]="sending() || !draft.trim()"><mat-icon svgIcon="send" class="icon-size-5" />{{ t('chat.send') }}</button>
             </form>
+            }
           } @else {
             <p class="m-auto px-6 text-center text-muted">{{ t('chat.pick') }}</p>
           }
