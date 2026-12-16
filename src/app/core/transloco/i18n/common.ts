@@ -67,6 +67,10 @@ export const common = {
       title: 'الإشعارات',
       markAll: 'تعليم الكل كمقروء',
       empty: 'لا توجد إشعارات جديدة.',
+      pushOn: 'تنبيهات المتصفح مفعّلة',
+      pushStop: 'إيقاف',
+      pushOff: 'فعّل تنبيهات المتصفح',
+      pushBlocked: 'التنبيهات محظورة في إعدادات المتصفح',
     },
     error: {
       generic: 'حدث خطأ غير متوقع. حاول مرة أخرى.',
@@ -141,6 +145,10 @@ export const common = {
       title: 'Notifications',
       markAll: 'Mark all read',
       empty: "You're all caught up.",
+      pushOn: 'Browser alerts are on',
+      pushStop: 'Turn off',
+      pushOff: 'Turn on browser alerts',
+      pushBlocked: 'Alerts are blocked in your browser settings',
     },
     error: {
       generic: 'Something went wrong. Please try again.',

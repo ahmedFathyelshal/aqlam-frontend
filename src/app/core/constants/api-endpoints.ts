@@ -23,6 +23,9 @@ export const ApiEndpoints = {
     Notifications: (unreadOnly = false) => buildUrl(`/me/notifications?unreadOnly=${unreadOnly}`),
     NotificationRead: (id: string) => buildUrl(`/me/notifications/${id}/read`),
     NotificationsReadAll: buildUrl('/me/notifications/read-all'),
+    PushKey: buildUrl('/me/push/key'),
+    PushSubscribe: buildUrl('/me/push/subscriptions'),
+    PushUnsubscribe: buildUrl('/me/push/unsubscribe'),
     Children: buildUrl('/me/children'),
   },
   School: {

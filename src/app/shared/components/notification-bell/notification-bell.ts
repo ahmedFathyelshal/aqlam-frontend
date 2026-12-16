@@ -9,6 +9,7 @@ import { catchError, EMPTY, interval, startWith, switchMap } from 'rxjs';
 
 import { formatOrgDate } from '@/app/core/organizations/org-date';
 import { AppNotification, NotificationService } from '@/app/core/school/family.service';
+import { PushService } from '@/app/core/school/push.service';
 import { I18nService } from '@/app/core/transloco/i18n.service';
 
 /** Header bell with the user's notifications (announcements, absence alerts). Polls every minute. */
@@ -33,6 +34,20 @@ import { I18nService } from '@/app/core/transloco/i18n.service';
             <button type="button" class="btn btn-ghost btn-sm" (click)="markAll()">{{ t('notifications.markAll') }}</button>
           }
         </div>
+        @if (push.available()) {
+          <div class="border-b border-line-soft px-4 py-2 text-sm" (click)="$event.stopPropagation()">
+            @if (push.blocked()) {
+              <span class="text-muted">{{ t('notifications.pushBlocked') }}</span>
+            } @else if (push.enabled()) {
+              <span class="flex items-center justify-between gap-2">
+                <span class="text-muted">{{ t('notifications.pushOn') }}</span>
+                <button type="button" class="btn btn-ghost btn-sm" [disabled]="push.busy()" (click)="push.disable()">{{ t('notifications.pushStop') }}</button>
+              </span>
+            } @else {
+              <button type="button" class="btn btn-ghost btn-sm" [disabled]="push.busy()" (click)="push.enable()">{{ t('notifications.pushOff') }}</button>
+            }
+          </div>
+        }
         @for (n of inbox.items(); track n.id) {
           <button mat-menu-item class="!h-auto !py-2.5" (click)="open(n)">
             <span class="flex items-start gap-2 whitespace-normal">
@@ -53,6 +68,7 @@ import { I18nService } from '@/app/core/transloco/i18n.service';
 })
 export class NotificationBell implements OnInit {
   protected inbox = inject(NotificationService);
+  protected push = inject(PushService);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
   private platformId = inject(PLATFORM_ID);
@@ -60,6 +76,7 @@ export class NotificationBell implements OnInit {
 
   ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
+    void this.push.init();
     interval(60_000)
       .pipe(
         startWith(0),
