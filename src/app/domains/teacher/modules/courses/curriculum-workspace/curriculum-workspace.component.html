@@ -197,6 +197,9 @@
                             <span class="field-hint">{{ t('cw.orLink') }}</span>
                             <input class="input" dir="ltr" inputmode="url" [value]="lesson.videoUrl ?? ''" [attr.aria-label]="t('cw.videoUrl')" (input)="updateLessonField(ci, li, 'videoUrl', $any($event.target).value)" />
                           </label>
+                          @if (lesson.videoUrl) {
+                            <p class="rounded-ui bg-warning-50 px-3 py-2 text-sm text-warning-700" role="note">{{ t('cw.externalVideoWarning') }}</p>
+                          }
                         }
                       </div>
                     }
@@ -259,6 +262,9 @@
                               <span class="text-sm">{{ t('cw.orUrl') }}</span>
                               <input class="input min-h-10" dir="ltr" inputmode="url" [value]="res.resourceUrl" (input)="updateResourceField(ci, li, r, 'resourceUrl', $any($event.target).value)" />
                             </label>
+                            @if (res.type === 'File' && res.resourceUrl) {
+                              <p class="rounded-ui bg-warning-50 px-3 py-2 text-sm text-warning-700" role="note">{{ t('cw.externalFileWarning') }}</p>
+                            }
                           }
                           <label class="check"><input type="checkbox" [checked]="res.isDownloadable" (change)="updateResourceField(ci, li, r, 'isDownloadable', $any($event.target).checked)" />{{ t('cw.downloadable') }}</label>
                         </div>
