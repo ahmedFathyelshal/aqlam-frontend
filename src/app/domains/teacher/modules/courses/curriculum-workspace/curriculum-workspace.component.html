@@ -165,9 +165,26 @@
                         @if (lesson.videoAssetId) {
                           <div class="flex items-center gap-2 rounded-ui border border-line px-3 py-2">
                             <mat-icon svgIcon="video" class="icon-size-5 text-primary-700" />
-                            <span class="min-w-0 flex-1 truncate" dir="auto">{{ lesson.videoFileName || t('cw.uploadedVideo') }}</span>
+                            <span class="min-w-0 flex-1 truncate" dir="auto">{{ streams()[lesson.videoAssetId]?.fileName || lesson.videoFileName || t('cw.uploadedVideo') }}</span>
                             <button type="button" class="btn btn-ghost btn-sm" (click)="removeUploadedVideo(ci, li)">{{ t('cw.removeVideo') }}</button>
                           </div>
+                          @if (streams()[lesson.videoAssetId]; as st) {
+                            <p class="flex flex-wrap items-center gap-2 text-sm" role="status"
+                               [class]="st.streamStatus === 'Ready' ? 'text-success-700' : st.streamStatus === 'Failed' ? 'text-danger-700' : 'text-muted'">
+                              @switch (st.streamStatus) {
+                                @case ('Ready') { <mat-icon svgIcon="check" class="icon-size-4" />{{ t('cw.streamReady') }} }
+                                @case ('Failed') {
+                                  {{ t('cw.streamFailed') }}
+                                  <button type="button" class="btn btn-ghost btn-sm" (click)="retryStream(lesson.videoAssetId!)">{{ t('cw.streamRetry') }}</button>
+                                }
+                                @case ('Processing') { <mat-spinner diameter="16" />{{ t('cw.streamProcessing') }} }
+                                @default {
+                                  {{ t('cw.streamNone') }}
+                                  <button type="button" class="btn btn-ghost btn-sm" (click)="retryStream(lesson.videoAssetId!)">{{ t('cw.streamStart') }}</button>
+                                }
+                              }
+                            </p>
+                          }
                         } @else if (uploading(); as up) {
                           @if (up.chapter === ci && up.lesson === li) {
                             <progress class="w-full" max="100" [value]="up.percent"></progress>

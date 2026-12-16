@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -22,7 +22,7 @@ import {
   ResourceType
 } from '../builder/course-builder.models';
 import { ConfirmService } from '@/app/shared/ui/confirm.service';
-import { FILE_TYPES, VIDEO_TYPES, VideoUploadService } from '@/app/core/media/video-upload.service';
+import { FILE_TYPES, VIDEO_TYPES, VideoStatus, VideoUploadService } from '@/app/core/media/video-upload.service';
 import { errorMessages } from '@/app/core/utils/api-error.utils';
 
 type DrawerTarget =
@@ -54,6 +54,10 @@ export default class CurriculumWorkspaceComponent {
   private uploader = inject(VideoUploadService);
   /** Names of videos uploaded in this session (the server list has ids only). */
   private fileNames = new Map<string, string>();
+  private destroyRef = inject(DestroyRef);
+  /** Stream preparation per uploaded video, refreshed while any is still being prepared. */
+  protected streams = signal<Record<string, VideoStatus>>({});
+  private streamTimer: ReturnType<typeof setTimeout> | undefined;
   /** Which lesson is uploading, and how far it is. */
   protected uploading = signal<{ chapter: number; lesson: number; percent: number } | null>(null);
   /** Which attachment is uploading, and how far it is. */
@@ -110,6 +114,7 @@ export default class CurriculumWorkspaceComponent {
   }
 
   constructor() {
+    this.destroyRef.onDestroy(() => clearTimeout(this.streamTimer));
     effect(
       () => {
         const id = this.route.snapshot.paramMap.get('id');
@@ -134,6 +139,7 @@ export default class CurriculumWorkspaceComponent {
           const normalized = this.normalize(draft);
           this.course.set(normalized);
           this.builderState.state.update((s) => ({ ...s, ...normalized }));
+          void this.refreshStreams();
         },
         error: () => {
           this.isLoading.set(false);
@@ -336,6 +342,7 @@ export default class CurriculumWorkspaceComponent {
     try {
       const video = await this.uploader.upload(file, percent => this.uploading.set({ chapter: chapterIndex, lesson: lessonIndex, percent }));
       this.fileNames.set(video.id, video.fileName);
+      void this.refreshStreams();
       this.updateLessonField(chapterIndex, lessonIndex, 'videoAssetId', video.id);
       this.updateLessonField(chapterIndex, lessonIndex, 'videoFileName', video.fileName);
       this.updateLessonField(chapterIndex, lessonIndex, 'videoUrl', '');
@@ -375,6 +382,40 @@ export default class CurriculumWorkspaceComponent {
 
   removeResourceFile(chapterIndex: number, lessonIndex: number, resourceIndex: number) {
     this.updateResourceField(chapterIndex, lessonIndex, resourceIndex, 'fileAssetId', null);
+  }
+
+  /** Asks the server how far each uploaded video's encrypted stream is; checks again in a few seconds while one is not ready. */
+  protected async refreshStreams(): Promise<void> {
+    clearTimeout(this.streamTimer);
+    const ids = new Set<string>();
+    for (const ch of this.course().chapters ?? [])
+      for (const ls of ch.lessons ?? []) if (ls.videoAssetId) ids.add(ls.videoAssetId);
+    // A video just uploaded is not in the saved draft yet: include the ones this session knows about.
+    for (const id of this.fileNames.keys()) ids.add(id);
+    if (ids.size === 0) return;
+    const next: Record<string, VideoStatus> = { ...this.streams() };
+    await Promise.all(
+      [...ids].map(async id => {
+        try {
+          next[id] = await this.uploader.status(id);
+        } catch {
+          /* removed or not reachable: leave as is */
+        }
+      })
+    );
+    this.streams.set(next);
+    if ([...ids].some(id => next[id] && (next[id].streamStatus === 'Processing' || next[id].streamStatus === 'None')))
+      this.streamTimer = setTimeout(() => void this.refreshStreams(), 5000);
+  }
+
+  protected async retryStream(id: string): Promise<void> {
+    try {
+      const status = await this.uploader.prepareStream(id);
+      this.streams.update(all => ({ ...all, [id]: status }));
+      void this.refreshStreams();
+    } catch {
+      this.snackBar.open(this.transloco.translate('cw.streamRetryFailed'), '✓', { duration: 5000 });
+    }
   }
 
   removeUploadedVideo(chapterIndex: number, lessonIndex: number) {

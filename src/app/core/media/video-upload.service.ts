@@ -7,6 +7,7 @@ import { OrgContextService } from '@/app/core/organizations/org-context.service'
 import { environment } from '@/environments/environment';
 
 export type UploadedVideo = { id: string; fileName: string; sizeBytes: number };
+export type VideoStatus = { id: string; fileName: string; sizeBytes: number; status: string; streamStatus: 'None' | 'Processing' | 'Ready' | 'Failed' };
 type UploadTicket = { videoId: string; method: string; url: string; headers: Record<string, string>; maxBytes: number };
 
 /** Video types the server accepts (browsers play these without conversion). */
@@ -44,6 +45,18 @@ export class VideoUploadService {
   /** A lesson attachment (PDF, Office document, image), kept by the platform and shown only to enrolled students. */
   uploadFile(file: File, onProgress: (percent: number) => void): Promise<UploadedVideo> {
     return this.run(file, '/files', onProgress);
+  }
+
+  /** The stored file's name and whether its encrypted stream is ready (None, Processing, Ready or Failed). */
+  async status(id: string): Promise<VideoStatus> {
+    const base = `${environment.apiUrl}/orgs/${this.org.requireActiveSlug()}/videos`;
+    return (await firstValueFrom(this.http.get<ApiResponse<VideoStatus>>(`${base}/${id}`))).data;
+  }
+
+  /** Starts (or restarts, after a failure) preparing the encrypted stream. */
+  async prepareStream(id: string): Promise<VideoStatus> {
+    const base = `${environment.apiUrl}/orgs/${this.org.requireActiveSlug()}/videos`;
+    return (await firstValueFrom(this.http.post<ApiResponse<VideoStatus>>(`${base}/${id}/stream`, {}))).data;
   }
 
   private async run(file: File, suffix: string, onProgress: (percent: number) => void): Promise<UploadedVideo> {
